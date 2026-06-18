@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تدريب المحاضرة الخامسة: البريد الإلكتروني الآمن | حراس المستقبل الرقمي</title>
+    <style>
+        :root {
+            --primary: #4361EE; --secondary: #3F8EFC; --accent: #F72585;
+            --success: #4CC9A6; --warning: #F9C74F; --danger: #EF476F;
+            --bg: #F8F9FA; --card: #FFFFFF; --text: #2B2D42; --text-light: #6C757D;
+            --radius: 16px; --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px; margin: 0 auto; background: var(--card);
+            border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #4361EE, #3F8EFC);
+            color: white; padding: 24px; text-align: center; position: relative;
+        }
+        /* 🖼️ مكان اللوجو: حط كود Base64 الخاص بشعار الأكاديمية هنا في src */
+        .logo-box {
+            width: 90px; height: 90px; background: rgba(255,255,255,0.25);
+            border-radius: 50%; margin: 0 auto 12px; display: flex;
+            align-items: center; justify-content: center; font-size: 36px;
+            border: 3px solid rgba(255,255,255,0.4); cursor: pointer; transition: 0.3s;
+        }
+        .logo-box:hover { transform: scale(1.05); background: rgba(255,255,255,0.35); }
+        .logo-box img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: none; }
+        h1 { font-size: 26px; margin-bottom: 6px; }
+        .subtitle { opacity: 0.95; font-size: 15px; }
+
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: 8px; padding: 16px;
+            background: #e0f2fe; border-bottom: 1px solid #bae6fd;
+        }
+        .tab-btn {
+            flex: 1; min-width: 140px; padding: 12px; border: none; background: white;
+            border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.25s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .tab-btn:hover { transform: translateY(-2px); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent), #ff6b9d); color: white;
+            box-shadow: 0 4px 12px rgba(247,37,133,0.3);
+        }
+
+        .content-area { padding: 24px; min-height: 450px; }
+        .section { display: none; animation: slideIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { margin-bottom: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .desc { color: var(--text-light); margin-bottom: 20px; line-height: 1.6; }
+
+        .card {
+            background: #f8fafc; border: 2px solid #bae6fd;
+            border-radius: 12px; padding: 18px; margin-bottom: 16px; transition: 0.2s;
+        }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px; font-weight: 600;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(67,97,238,0.4); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: #e0f2fe; }
+
+        .feedback {
+            padding: 12px; border-radius: 8px; margin-top: 12px; font-weight: 500; display: none;
+        }
+        .feedback.success { background: #d4edda; color: #155724; display: block; }
+        .feedback.warning { background: #fff3cd; color: #856404; display: block; }
+        .feedback.error { background: #f8d7da; color: #721c24; display: block; }
+        .feedback.info { background: #e0f2fe; color: #0c4a6e; display: block; border-right: 4px solid var(--secondary); }
+
+        .quiz-options { display: grid; gap: 10px; margin-top: 12px; }
+        .quiz-option {
+            padding: 14px; background: white; border: 2px solid #e2e8f0;
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .quiz-option:hover { border-color: var(--primary); background: #f8fafc; }
+        .quiz-option.selected { border-color: var(--primary); background: #eef2ff; }
+        .quiz-option.correct { border-color: var(--success); background: #d4edda; }
+        .quiz-option.wrong { border-color: var(--danger); background: #f8d7da; }
+
+        .quick-btns {
+            display: flex; gap: 20px; justify-content: center; margin-top: 24px;
+        }
+        .quick-btn {
+            flex: 1; padding: 20px; border: none; border-radius: 16px; font-size: 20px;
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .quick-btn.yes { background: var(--success); color: white; }
+        .quick-btn.no { background: var(--danger); color: white; }
+        .quick-btn:hover { transform: scale(1.02); opacity: 0.9; }
+
+        .build-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .build-item {
+            padding: 16px; background: white; border-radius: 12px;
+            border: 2px dashed #cbd5e1; text-align: center; cursor: pointer; transition: 0.2s;
+        }
+        .build-item:hover { border-style: solid; border-color: var(--warning); }
+        .build-item.active {
+            background: #fffbeb; border-color: var(--warning); transform: translateY(-3px);
+        }
+        .build-icon { font-size: 2.5em; margin-bottom: 8px; }
+
+        .stats {
+            display: flex; justify-content: space-around; background: #e0f2fe;
+            padding: 16px; border-radius: 12px; margin-top: 20px;
+        }
+        .stat-box { text-align: center; }
+        .stat-box .num { font-size: 28px; font-weight: bold; color: var(--primary); }
+        .stat-box .label { font-size: 13px; color: var(--text-light); }
+
+        .checklist { list-style: none; padding: 0; }
+        .checklist li {
+            padding: 12px; background: white; border-radius: 10px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 12px; font-size: 1.1em;
+            border: 2px solid #e2e8f0; transition: 0.2s; cursor: pointer;
+        }
+        .checklist li.checked { border-color: var(--success); background: #f0fdf4; }
+        .checklist li::before { content: '📧'; font-size: 1.3em; }
+        .checklist li.checked::before { content: '✅'; color: var(--success); }
+
+        .tip-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-right: 4px solid var(--warning);
+            padding: 14px; border-radius: 10px; margin: 12px 0; font-size: 1.05em;
+        }
+        .tip-card strong { color: #92400e; }
+
+        .email-list { display: grid; gap: 10px; margin-top: 12px; }
+        .email-item {
+            padding: 14px; background: white; border: 2px solid #e2e8f0;
+            border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+        }
+        .email-item:hover { border-color: var(--primary); }
+        .email-item.safe { border-color: var(--success); background: #d4edda; }
+        .email-item.unsafe { border-color: var(--danger); background: #f8d7da; }
+        .email-sender { font-weight: bold; font-size: 0.95em; }
+        .email-subject { color: var(--text-light); font-size: 0.9em; }
+
+        @media (max-width: 768px) {
+            .tabs { flex-direction: column; } .tab-btn { min-width: 100%; }
+            .quick-btns { flex-direction: column; gap: 12px; } 
+            .build-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <!-- 🖼️ مكان اللوجو: حط كود Base64 الخاص بشعار الأكاديمية هنا في src -->
+    <div class="logo-box" onclick="document.getElementById('logo-img').style.display='block'; this.style.background='none'">
+      <span>☀️</span>
+      <img id="logo-img" src="" alt="شعار الأكاديمية">
+    </div>
+    <h1>️ تدريب المحاضرة الخامسة</h1>
+    <p class="subtitle">البريد الإلكتروني الآمن: كشف التصيد وحماية المرفقات | آدم (13) & محمد (11)</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="detector">🔍 كاشف الإيميلات</button>
+    <button class="tab-btn" data-tab="files">📎 فحص المرفقات</button>
+    <button class="tab-btn" data-tab="quiz">📝 اختبار البريد (15 سؤال)</button>
+    <button class="tab-btn" data-tab="quick">⚡ رد الفعل السريع</button>
+    <button class="tab-btn" data-tab="build">🛡️ ابنِ بريدك الآمن</button>
+  </nav>
+
+  <main class="content-area">
+    
+    <!-- 🔍 القسم 1: كاشف الإيميلات -->
+    <section id="detector" class="section active">
+      <h2>🔍 كاشف الإيميلات الآمنة والمشبوهة</h2>
+      <p class="desc">اضغط على كل إيميل لتكتشف إذا كان حقيقيًا أم محاولة تصيد:</p>
+      
+      <div class="card">
+        <div class="email-list" id="email-list">
+          <div class="email-item" onclick="checkEmail(this, true)" data-tip="مرسل رسمي معروف + موضوع واضح + لا يطلب بيانات حساسة = آمن">
+            <span class="email-sender">📩 support@school.edu.eg</span>
+            <span class="email-subject">تحديث جدول الامتحانات - الرجاء الاطلاع</span>
+          </div>
+          <div class="email-item" onclick="checkEmail(this, false)" data-tip="عنوان غريب + وعيد بوقف الحساب + لينك مختصر = تصيد كلاسيكي">
+            <span class="email-sender">📩 alert-facebook-security@net-update.xyz</span>
+            <span class="email-subject">⚠️ عاجل: حسابك سيُحذف خلال 24 ساعة! اضغط للتأكيد</span>
+          </div>
+          <div class="email-item" onclick="checkEmail(this, true)" data-tip="مرسل معروف + مرفق PDF متوقع = آمن">
+            <span class="email-sender">📩 teacher.math@gmail.com</span>
+            <span class="email-subject">ورقة عمل الأسبوع (PDF)</span>
+          </div>
+          <div class="email-item" onclick="checkEmail(this, false)" data-tip="خطأ إملائي في الدومين (amaz0n) + طلب كلمة سر = احتيال">
+            <span class="email-sender">📩 verification@amaz0n-support.com</span>
+            <span class="email-subject">تأكيد هويتك: أرسل كلمة السر الحالية للمتابعة</span>
+          </div>
+        </div>
+        <div id="email-feedback" class="feedback"></div>
+        <div id="email-tip" class="tip-card" style="display:none;"></div>
+      </div>
+
+      <div class="card" style="background: #fef3c7; border-color: var(--warning);">
+        <h3>💡 قاعدة ذهبية:</h3>
+        <p>الشركات الرسمية <strong>مبتطلبش</strong> كلمة سر أو كود تأكيد عن طريق الإيميل أبدًا. لو شفت الطلب ده... ده تصيد 100%!</p>
+      </div>
+    </section>
+
+    <!-- 📎 القسم 2: فحص المرفقات -->
+    <section id="files" class="section">
+      <h2>📎 فحص المرفقات: آمنة أم خطيرة؟</h2>
+      <p class="desc">اختر الامتدادات اللي تقدر تفتحها بأمان. كل اختيار بيظهر سبب الأمان أو الخطر:</p>
+      
+      <div class="card">
+        <ul class="checklist" id="file-list">
+          <li onclick="toggleFile(this)" data-safe="true" data-tip="ملفات صور قياسية، آمنة في الغالب">🖼️ .jpg / .png</li>
+          <li onclick="toggleFile(this)" data-safe="true" data-tip="مستندات نصوص شائعة، آمنة لو من مصدر موثوق">📄 .docx / .pdf</li>
+          <li onclick="toggleFile(this)" data-safe="false" data-tip="⚠️ ملفات تنفيذية! ممكن تشغل فيروسات تلقائيًا. افتحها بس من مصدر 100% موثوق">⚠️ .exe / .bat / .msi</li>
+          <li onclick="toggleFile(this)" data-safe="true" data-tip="جداول بيانات آمنة، لكن انتبه لو فيها ماكروهات غريبة">📊 .xlsx / .csv</li>
+          <li onclick="toggleFile(this)" data-safe="false" data-tip="⚠️ ملفات مضغوطة ممكن تخفي بداخلها فيروسات. افحصها قبل الفتح">🔒 .zip / .rar</li>
+          <li onclick="toggleFile(this)" data-safe="false" data-tip="⚠️ سكربتات برمجية تقدر تتحكم في الجهاز. خطيرة جدًا من مجهولين">📜 .js / .vbs / .ps1</li>
+        </ul>
+        <div id="file-feedback" class="feedback"></div>
+        <div id="file-tip" class="tip-card" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 📝 القسم 3: اختبار البريد الآمن -->
+    <section id="quiz" class="section">
+      <h2>📝 اختبار البريد الإلكتروني الآمن (15 سؤال)</h2>
+      <p class="desc">اختبر فهمك. <strong>الإجابات الصحيحة تظهر في أماكن عشوائية كل مرة!</strong></p>
+      
+      <div id="quiz-container">
+        <div class="card" id="quiz-card">
+          <h3 id="q-text">جاري تحميل السؤال...</h3>
+          <div class="quiz-options" id="q-options"></div>
+        </div>
+        <div class="feedback" id="q-feedback"></div>
+        <div id="q-explanation" class="feedback info" style="display:none;"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:16px;">
+          <button class="btn btn-outline" id="q-prev" disabled>السابق</button>
+          <span id="q-counter">سؤال 1 / 15</span>
+          <button class="btn btn-primary" id="q-next" disabled>التالي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⚡ القسم 4: رد الفعل السريع -->
+    <section id="quick" class="section">
+      <h2>⚡ رد الفعل السريع (آمن / غير آمن)</h2>
+      <p class="desc">ستظهر جملة عن البريد الإلكتروني. <strong>الإجابات الصحيحة عشوائية وغير متوقعة!</strong> اختر فورًا.</p>
+      
+      <div class="card" style="text-align:center; padding:30px; font-size:20px; font-weight:bold; background:#fff; border-radius:16px;" id="quick-q">
+        اضغط "ابدأ" لتفعيل الوضع السريع
+      </div>
+      
+      <div class="quick-btns">
+        <button class="quick-btn yes" onclick="answerQuick(true)">✅ آمن / أوافق</button>
+        <button class="quick-btn no" onclick="answerQuick(false)">⛔ غير آمن / أرفض</button>
+      </div>
+      <div class="feedback" id="quick-feedback"></div>
+      <div id="quick-explanation" class="feedback info" style="display:none;"></div>
+      <div class="stats">
+        <div class="stat-box"><div class="num" id="quick-correct">0</div><div class="label">إجابات صحيحة</div></div>
+        <div class="stat-box"><div class="num" id="quick-speed">0s</div><div class="label">متوسط السرعة</div></div>
+        <button class="btn btn-primary" onclick="startQuick()" style="padding:10px 24px;">🔄 إعادة بدء</button>
+      </div>
+    </section>
+
+    <!-- 🛡️ القسم 5: ابنِ بريدك الآمن -->
+    <section id="build" class="section">
+      <h2>🛡️ ابنِ بريدك الآمن</h2>
+      <p class="desc">اختر 5 إعدادات أساسية عشان تحول إيميلك لـ "قلعة رقمية". كل إعداد ليه سبب!</p>
+      
+      <div class="build-grid" id="build-items">
+        <div class="build-item" data-id="1" data-tip="حتى لو كلمة السر اتسرقت، محتاج كود من موبايلك عشان يدخل">📱 تفعيل التوثيق بخطوتين (2FA)</div>
+        <div class="build-item" data-id="2" data-tip="فلتر الرسائل المزعجة بيمنع 90% من محاولات التصيد من الوصول ليك">🚫 تفعيل فلتر الرسائل غير المرغوب فيها</div>
+        <div class="build-item" data-id="3" data-tip="مبتستخدمش نفس كلمة سر الألعاب أو السوشيال ميديا للإيميل">🔑 كلمة سر فريدة ومعقدة</div>
+        <div class="build-item" data-id="4" data-tip="زرار التبليغ بيحذف الإيميل من سيرفرات المزود ويحمي غيرك">📢 التبليغ عن رسائل التصيد فورًا</div>
+        <div class="build-item" data-id="5" data-tip="الإيميلات القديمة ممكن تحمل بيانات حساسة أو روابط منتهية الصلاحية">🧹 مسح الإيميلات القديمة وغير المهمة</div>
+        <div class="build-item" data-id="6" data-tip="متسجلش دخولك على كمبيوتر مقهى أو مدرسة ومتخليش المتصفح يحفظ كلمة السر">💻 عدم حفظ كلمة السر على أجهزة عامة</div>
+        <div class="build-item" data-id="7" data-tip="افحص المرفقات المضغوطة بمضاد فيروسات قبل فك الضغط">🔍 فحص المرفقات قبل الفتح</div>
+        <div class="build-item" data-id="8" data-tip="راجع الأجهزة المسجلة دخل وحذف اللي مش بتستخدمها">📟 مراجعة سجل الدخول النشط دوريًا</div>
+      </div>
+      
+      <div id="build-tip" class="tip-card" style="margin-top:15px; display:none;"></div>
+      
+      <div id="build-result" style="margin-top:20px; text-align:center; display:none;">
+        <div class="card" style="background:linear-gradient(135deg, #4361EE, #3F8EFC); color:#fff; font-size:20px; font-weight:bold; padding:20px; border-radius:16px;">
+          🎉 أحسنت! بريدك دلوقتي قلعة رقمية محصنة<br>
+          <span style="font-size:14px; font-weight:normal;">أنت الآن حارس بريد معتمد!</span>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="alert('تم حفظ التقدم! استعد للمحاضرة السادسة')">💾 حفظ التقدم</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // 📌 إدارة التنقل بين الأقسام
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // 🔍 1. كاشف الإيميلات
+  function checkEmail(element, isSafe) {
+    const tip = element.dataset.tip;
+    element.classList.toggle(isSafe ? 'safe' : 'unsafe');
+    
+    const tipBox = document.getElementById('email-tip');
+    tipBox.textContent = `💡 ${tip}`;
+    tipBox.style.display = 'block';
+    
+    const allEmails = document.querySelectorAll('#email-list .email-item');
+    const checkedCount = Array.from(allEmails).filter(e => e.classList.contains('safe') || e.classList.contains('unsafe')).length;
+    const safeCount = Array.from(allEmails).filter(e => e.classList.contains('safe')).length;
+    
+    const feedback = document.getElementById('email-feedback');
+    if (checkedCount < 4) {
+      feedback.className = 'feedback warning';
+      feedback.textContent = `💡 اختار كل الإيميلات (${checkedCount}/4)`;
+    } else {
+      if (safeCount === 2) {
+        feedback.className = 'feedback success';
+        feedback.textContent = `🎉 ممتاز! اكتشفت 2 إيميل آمن و2 مشبوه صح!`;
+      } else {
+        feedback.className = 'feedback error';
+        feedback.textContent = `⚠️ فيه خطأ. راجع: هل العنوان غريب؟ هل فيه وعيد أو طلب كلمة سر؟`;
+      }
+    }
+  }
+
+  // 📎 2. فحص المرفقات
+  function toggleFile(element) {
+    const tip = element.dataset.tip;
+    const isSafe = element.dataset.safe === 'true';
+    element.classList.toggle('checked');
+    
+    const tipBox = document.getElementById('file-tip');
+    if (element.classList.contains('checked')) {
+      tipBox.textContent = `💡 ${tip}`;
+      tipBox.style.display = 'block';
+    }
+    
+    const allFiles = document.querySelectorAll('#file-list li');
+    const checkedSafe = Array.from(allFiles).filter(f => f.classList.contains('checked') && f.dataset.safe === 'true').length;
+    const checkedUnsafe = Array.from(allFiles).filter(f => f.classList.contains('checked') && f.dataset.safe === 'false').length;
+    
+    const feedback = document.getElementById('file-feedback');
+    if (checkedUnsafe > 0) {
+      feedback.className = 'feedback error';
+      feedback.textContent = `⚠️ اخترت ${checkedUnsafe} امتداد خطير. الملفات دي ممكن تنفذ أكواد ضارة!`;
+    } else if (checkedSafe >= 3) {
+      feedback.className = 'feedback success';
+      feedback.textContent = `🎉 ممتاز! اخترت ${checkedSafe} امتدادات آمنة. أنت فاهم كويس إزاي تتعامل مع المرفقات!`;
+    } else {
+      feedback.className = 'feedback warning';
+      feedback.textContent = `💡 حاول تكمل: اختر الامتدادات الآمنة الثلاثة.`;
+    }
+  }
+
+  // 📝 3. بنك الأسئلة (15 سؤال) - خلط الخيارات عشوائيًا
+  const quizData = [
+    { q: "إيه دلالة علامة @ في عنوان الإيميل؟", opts: ["تعني كلمة مرور", "تعني 'عند' أو 'في' وتربط الاسم بالنطاق", "تعني ملف مرفق", "تعني رسالة عاجلة"], ans: 1, explanation: "الرمز @ بيقرأ 'at' وبيربط بين اسم المستخدم ومزود الخدمة (النطاق)." },
+    { q: "هل من الآمن الضغط على لينك في إيميل بيقول 'احسب هيتمسح'؟", opts: ["أيوه عشان أنقذ حسابي", "لا، ده أسلوب تصيد كلاسيكي بيعتمد على الخوف والسرعة", "لو كان فيه شعار الشركة يبقى آمن", "أرد على الإيميل عشان أتأكد"], ans: 1, explanation: "المحتالين بيستخدموا الإلحاح والخوف عشان تخليك تتصرف من غير تفكير. دايماً ادخل الموقع يدويًا." },
+    { q: "إيه أخطر امتداد ملف ممكن يجي في إيميل من مجهول؟", opts: [".pdf", ".jpg", ".exe", ".docx"], ans: 2, explanation: "الملفات التنفيذية (.exe, .bat) بتشتغل أوتوماتيك وممكن تحمل فيروسات أو برامج تجسس." },
+    { q: "ليه التوثيق بخطوتين (2FA) مهم للإيميل؟", opts: ["عشان الشكل", "عشان حتى لو كلمة السر اتسرقت، محتاج كود تاني من موبايلك عشان تدخل", "عشان سرعة الدخول", "عشان توفر إنترنت"], ans: 1, explanation: "2FA بيضيف طبقة حماية تانية. كلمة السر لوحدها مش كفاية في 2026." },
+    { q: "هل عنوان support@google.com آمن دايماً؟", opts: ["أيوه طبعًا", "لا، ممكن يكون مزيف لو الدومين مش رسمي أو فيه أخطاء", "مش فرق", "لو فيه قفل أخضر يبقى رسمي"], ans: 1, explanation: "المحتالين بيستخدموا دومينات شبه رسمية (زي google-support.net). راجع الدومين بدقة." },
+    { q: "إيه وظيفة فلتر الرسائل غير المرغوب فيها (Spam Filter)؟", opts: ["حذف إيميلاتك المهمة", "عزل الرسائل المشبوهة تلقائيًا بناءً على قواعد أمان", "تسريع فتح الإيميل", "حذف الملفات المرفقة"], ans: 1, explanation: "الفلتر بيحلل المرسل، الكلمات المفتاحية، والروابط عشان يحميك قبل ما تفتح الرسالة." },
+    { q: "هل من الآمن فتح ملف .zip من مرسل معرفوش؟", opts: ["أيوه لو صغير الحجم", "لا، الملفات المضغوطة ممكن تخفي فيروسات داخلها", "مش مهم", "لو فيه أيقونة جميلة يبقى آمن"], ans: 1, explanation: "الضغط بيخلي الفحص أصعب. دايماً افتح المرفقات المضغوطة فقط من مصادر موثوقة." },
+    { q: "إيه أفضل رد على إيميل بطلب 'كلمة السر الحالية لتأكيد الهوية'؟", opts: ["أرسلها عشان أضمن الأمان", "أحذفه وأبلغ عنه، لأن الشركات الرسمية مبتطلبش كلمة سر بالإيميل", "أرد بسؤال تاني", "أغير كلمة السر وأرسلها"], ans: 1, explanation: "ده من أبسط علامات التصيد. الإيميل مش قناة آمنة لمشاركة كلمات السر." },
+    { q: "ليه مفيش حد يحفظ كلمة سر إيميله على أجهزة عامة (مقهى/مدرسة)؟", opts: ["عشان المتصفح بطيء", "عشان أي حد يفتح المتصفح بعدين هيدخل على حسابك", "عشان الشكل", "مش مهم"], ans: 1, explanation: "الأجهزة العامة مش خاصة. استخدام وضع الزائر أو مسح البيانات بعد الانتهاء بيحميك." },
+    { q: "إيه الفرق بين CC و BCC في الإيميل؟", opts: ["مفيش فرق", "BCC بيخفي عناوين المستقبلين عن بعضه عشان يحمي الخصوصية", "CC أسرع في الإرسال", "BCC بيخلي الرسالة مشفرة"], ans: 1, explanation: "BCC (Blind Carbon Copy) بيحمي بيانات الناس من التسريب أو جمع الإيميلات عشوائيًا." },
+    { q: "هل الإيميلات المؤقتة (Temporary Email) آمنة للاستخدام الدائم؟", opts: ["أيوه عشان الخصوصية", "لا، لأنها مش محمية بكلمة سر قوية وبتتحذف تلقائيًا", "مش مهم", "أحسن من Gmail"], ans: 1, explanation: "الإيميلات المؤقتة للتسجيل السريع فقط. مش مناسبة لحسابات مهمة أو استرجاع بيانات." },
+    { q: "إزاي تتأكد إن الإيميل من بنك حقيقي؟", opts: ["أضغط على اللينك اللي جوه", "أتصل بالبنك أو أفتح التطبيق الرسمي يدويًا من المتصفح", "أرد على الإيميل بكلمة سر", "أفتح المرفق وأقرأه"], ans: 1, explanation: "متدخلش لينكات إيميلات بنكية أبدًا. دايماً استخدم القنوات الرسمية المعروفة." },
+    { q: "ليه مهمة مسح سجل الدخول النشط (Active Sessions)؟", opts: ["عشان توفر مساحة", "عشان تتأكد إن مفيش جهاز غريب لسه داخل على حسابك", "عشان تسرع الإيميل", "عشان تحذف إيميلات قديمة"], ans: 1, explanation: "بيخليك تتحكم في الأجهزة اللي ليها صلاحية دخول، وتقطع أي جلسة مشبوهة فورًا." },
+    { q: "هل شعار شركة رسمية في الإيميل ضمان إنه حقيقي؟", opts: ["أيوه طبعًا", "لا، أي حد يقدر يضيف صورة شعار في إيميل مزيف", "مش فرق", "لو الخط أحمر يبقى رسمي"], ans: 1, explanation: "الصور والعلامات المائية سهلة النسخ. افحص الدومين، اللينكات، وطلبات البيانات." },
+    { q: "إيه أهم قاعدة في أمان المرفقات؟", opts: ["افتح كل حاجة عشان متضيعش فرصة", "افحص الامتداد، تحقق من المرسل، ومتفتحش ملفات تنفيذية من مجهولين", "اعتمد على حجم الملف", "احفظ كل المرفقات عشان ترجعلها"], ans: 1, explanation: "الأمان مش حظ، ده عادة. الفحص والتحقق قبل الفتح بيحمي جهازك وبياناتك." }
+  ];
+
+  let currentQ = 0, shuffledQ = [], score = 0;
+  
+  function shuffleOptionsWithAnswer(question) {
+    let options = question.opts.map((opt, idx) => ({ text: opt, isCorrect: idx === question.ans }));
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    return { shuffledOpts: options.map(opt => opt.text), correctIndex: options.findIndex(opt => opt.isCorrect) };
+  }
+  
+  function initQuiz() {
+    shuffledQ = [...quizData].sort(() => Math.random() - 0.5);
+    currentQ = 0; score = 0; renderQ();
+  }
+  function renderQ() {
+    if(currentQ >= shuffledQ.length) {
+      document.getElementById('quiz-card').innerHTML = `<h3>🎉 انتهى الاختبار! نتيجتك: ${score}/15</h3><p>أداء رائع! استمروا في التعلم.</p>`;
+      document.getElementById('q-counter').textContent = ''; return;
+    }
+    const originalQ = shuffledQ[currentQ];
+    const { shuffledOpts, correctIndex } = shuffleOptionsWithAnswer(originalQ);
+    
+    document.getElementById('q-text').textContent = originalQ.q;
+    const optsDiv = document.getElementById('q-options'); optsDiv.innerHTML = '';
+    shuffledOpts.forEach((opt, i) => {
+      const btn = document.createElement('div'); btn.className = 'quiz-option';
+      btn.textContent = opt; btn.onclick = () => selectAnswer(i, correctIndex, btn, originalQ.explanation); optsDiv.appendChild(btn);
+    });
+    document.getElementById('q-counter').textContent = `سؤال ${currentQ + 1} / ${shuffledQ.length}`;
+    document.getElementById('q-prev').disabled = currentQ === 0;
+    document.getElementById('q-next').disabled = true;
+    document.getElementById('q-feedback').style.display = 'none';
+    document.getElementById('q-explanation').style.display = 'none';
+  }
+  function selectAnswer(selected, correct, btn, explanation) {
+    document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected', 'correct', 'wrong'));
+    btn.classList.add('selected'); const fb = document.getElementById('q-feedback'); const exp = document.getElementById('q-explanation');
+    if(selected === correct) {
+      btn.classList.add('correct'); fb.className = 'feedback success'; fb.textContent = '✅ إجابة صحيحة! أحسنت.';
+      exp.textContent = `💡 ${explanation}`; score++;
+    } else {
+      btn.classList.add('wrong'); document.querySelectorAll('.quiz-option')[correct].classList.add('correct');
+      fb.className = 'feedback error'; fb.textContent = '❌ إجابة خاطئة. الإجابة الصحيحة هي المظللة بالأخضر.';
+      exp.textContent = `💡 ${explanation}`;
+    }
+    fb.style.display = 'block'; exp.style.display = 'block';
+    document.getElementById('q-next').disabled = false;
+  }
+  document.getElementById('q-prev').onclick = () => { if(currentQ > 0) { currentQ--; renderQ(); } };
+  document.getElementById('q-next').onclick = () => { currentQ++; renderQ(); };
+  initQuiz();
+
+  // ⚡ 4. رد الفعل السريع - إجابات عشوائية غير متوقعة
+  const quickBaseData = [
+    { q: "أفتح ملف .exe جالي في إيميل من 'مدير المدرسة' عشان العنوان رسمي.", correctAns: false, explanation: "دائماً تحقق يدويًا من المدير. الملفات التنفيذية ممكن تكون مزيفة حتى لو العنوان شبه رسمي." },
+    { q: "أفعل التوثيق بخطوتين (2FA) على إيميلي الأساسي.", correctAns: true, explanation: "أقوى خط دفاع في 2026. بيحميك حتى لو كلمة السر تسربت." },
+    { q: "أستخدم نفس كلمة سر إيميلي لحسابي البنكي عشان متنساش.", correctAns: false, explanation: "خطأ قاتل أمنيًا. لو حساب واحد اتسرق، التاني هيتسرق تلقائيًا. استخدم كلمات سر مختلفة." },
+    { q: "أبلغ عن أي إيميل بطلب كلمة سر أو كود تحقق.", correctAns: true, explanation: "التبليغ بيحذف الرسالة من السيرفر وبيحمي مستخدمين آخرين من نفس المحتال." },
+    { q: "أضغط على لينك 'إعادة تعيين كلمة السر' في إيميل مجهول المصدر.", correctAns: false, explanation: "ادخل موقع الشركة يدويًا من المتصفح وطلب إعادة التعيين من هناك. اللينكات في الإيميل مشبوهة." },
+    { q: "أفحص الملفات المضغوطة (.zip) بمضاد فيروسات قبل فك الضغط.", correctAns: true, explanation: "الفحص المسبق بيمنع تنفيذ أكواد خبيثة مخفية داخل الضغط." },
+    { q: "أسجل دخول إيميلي على كمبيوتر المقهى وأخلي المتصفح يحفظ كلمة السر عشان السرعة.", correctAns: false, explanation: "الأجهزة العامة مش آمنة. استخدم وضع الزائر وامسح البيانات بعد الانتهاء." },
+    { q: "أراجع الأجهزة المسجلة في حسابي وأحذف اللي مش بستخدمها.", correctAns: true, explanation: "بيخليك تقطع أي جلسة قديمة أو مشبوهة وتسيطر على أمان حسابك." },
+    { q: "أرد على إيميل بيقول 'مبروك ربحت' عشان أتأكد من الجائزة.", correctAns: false, explanation: "المحتالين بيردوا عشان يكملوا الخدعة. المتجاهل هو الأقوى أمنيًا." },
+    { q: "أفعل فلتر الرسائل غير المرغوب فيها وأخليه يشتغل تلقائيًا.", correctAns: true, explanation: "بيقلل وصول التصيد لـ Inbox بنسبة 90% ويخلي تجربتك أنظف وأأمن." }
+  ];
+  
+  let qIdx = 0, qCorrect = 0, qStartTime = 0, qTotalTime = 0, qCount = 0;
+  let quickQuestions = [];
+  
+  function prepareQuickQuestions() { quickQuestions = [...quickBaseData].sort(() => Math.random() - 0.5); }
+  
+  function startQuick() {
+    qIdx = 0; qCorrect = 0; qTotalTime = 0; qCount = 0;
+    document.getElementById('quick-correct').textContent = '0';
+    document.getElementById('quick-speed').textContent = '0s';
+    prepareQuickQuestions(); loadQuickQ();
+  }
+  function loadQuickQ() {
+    if(qIdx >= quickQuestions.length) {
+      document.getElementById('quick-q').textContent = `🏁 انتهى! إجابات صحيحة: ${qCorrect}/${quickQuestions.length}`;
+      document.getElementById('quick-feedback').style.display = 'none';
+      document.getElementById('quick-explanation').style.display = 'none';
+      return;
+    }
+    document.getElementById('quick-q').textContent = quickQuestions[qIdx].q;
+    document.getElementById('quick-feedback').style.display = 'none';
+    document.getElementById('quick-explanation').style.display = 'none';
+    qStartTime = Date.now();
+  }
+  function answerQuick(userAns) {
+    const q = quickQuestions[qIdx]; const real = q.correctAns;
+    const fb = document.getElementById('quick-feedback'); const exp = document.getElementById('quick-explanation');
+    const time = (Date.now() - qStartTime) / 1000; qTotalTime += time; qCount++;
+    if(userAns === real) { qCorrect++; fb.className = 'feedback success'; fb.textContent = `✅ قرار أمني سليم! (${time.toFixed(1)}ث)`; exp.textContent = `💡 ${q.explanation}`; }
+    else { fb.className = 'feedback error'; fb.textContent = `⚠️ خطر أمني. القرار الصحيح: ${real ? 'آمن/موافق' : 'غير آمن/رفض'}`; exp.textContent = `💡 ${q.explanation}`; }
+    fb.style.display = 'block'; exp.style.display = 'block';
+    document.getElementById('quick-correct').textContent = qCorrect;
+    document.getElementById('quick-speed').textContent = `${(qTotalTime/qCount).toFixed(1)}s`;
+    setTimeout(() => { qIdx++; loadQuickQ(); }, 2000);
+  }
+  startQuick();
+
+  // 🛡️ 5. ابنِ بريدك الآمن
+  const buildItems = document.querySelectorAll('.build-item');
+  let activeBuild = new Set();
+  const requiredForSecure = 5;
+  buildItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id; const tip = item.dataset.tip; const tipBox = document.getElementById('build-tip');
+      if(activeBuild.has(id)) { activeBuild.delete(id); item.classList.remove('active'); tipBox.style.display = 'none'; }
+      else { activeBuild.add(id); item.classList.add('active'); tipBox.textContent = `💡 ${tip}`; tipBox.style.display = 'block'; }
+      document.getElementById('build-result').style.display = activeBuild.size >= requiredForSecure ? 'block' : 'none';
+    });
+  });
+</script>
+
+</body>
+</html>
